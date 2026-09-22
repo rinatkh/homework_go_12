@@ -1,0 +1,55 @@
+GO ?= go
+
+-include .env
+
+DATABASE_URL ?= postgres://postgres:postgres@localhost:5432/go_course_notes?sslmode=disable
+TEST_DATABASE_URL ?= postgres://postgres:postgres@localhost:5432/go_course_notes_test?sslmode=disable
+BASE_URL ?= http://localhost:8080
+
+.PHONY: run db-up db-down db-reset check-start test test-unit test-repository test-race fmt fmt-check vet deps ci curl-demo
+
+run:
+	DATABASE_URL='$(DATABASE_URL)' $(GO) run ./cmd/api
+
+db-up:
+	psql '$(DATABASE_URL)' -v ON_ERROR_STOP=1 -f migrations/001_init.up.sql
+
+db-down:
+	psql '$(DATABASE_URL)' -v ON_ERROR_STOP=1 -f migrations/001_init.down.sql
+
+db-reset: db-down db-up
+
+check-start:
+	$(GO) test -run '^TestStarter' ./...
+	$(GO) vet ./...
+
+test:
+	env -u TEST_DATABASE_URL $(GO) test ./...
+
+test-unit:
+	env -u TEST_DATABASE_URL $(GO) test ./internal/note ./internal/httpapi/handler
+
+test-repository:
+	psql '$(TEST_DATABASE_URL)' -v ON_ERROR_STOP=1 -f migrations/001_init.down.sql
+	psql '$(TEST_DATABASE_URL)' -v ON_ERROR_STOP=1 -f migrations/001_init.up.sql
+	TEST_DATABASE_URL='$(TEST_DATABASE_URL)' $(GO) test -count=1 -run Integration ./internal/repository/postgres
+
+test-race:
+	env -u TEST_DATABASE_URL $(GO) test -race ./...
+
+fmt:
+	gofmt -w $$(find . -type f -name '*.go')
+
+fmt-check:
+	@test -z "$$(gofmt -l $$(find . -type f -name '*.go'))" || (gofmt -l $$(find . -type f -name '*.go'); exit 1)
+
+vet:
+	$(GO) vet ./...
+
+deps:
+	$(GO) list -deps ./... >/dev/null
+
+ci: fmt-check vet deps test test-race
+
+curl-demo:
+	BASE_URL='$(BASE_URL)' ./scripts/curl-demo.sh
