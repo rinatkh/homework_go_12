@@ -1,9 +1,9 @@
-// Package note содержит внутреннюю модель и бизнес-сценарии Notes API.
+// Package note содержит модель заметки и её правила.
 package note
 
 import "time"
 
-// TODO(01): добавь метод IsActive() bool для Note. Используй его в Update.
+// TODO(01): добавь методы IsActive() bool и ValidateArchive() error для Note.
 type Note struct {
 	ID        int64
 	Title     string

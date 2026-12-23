@@ -1,4 +1,4 @@
-package note
+package usecase
 
 import "testing"
 
@@ -6,5 +6,5 @@ import "testing"
 // намеренно красные, пока TODO не реализованы.
 func TestStarterCompiles(t *testing.T) {
 	var _ Repository
-	_ = NewUseCase
+	_ = New
 }

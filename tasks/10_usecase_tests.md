@@ -4,7 +4,7 @@
 
 ## Что тренируем
 
-Unit tests business rules через обычный fake Repository.
+Unit tests business rules через обычный repositoryMock.
 
 ## Что должно получиться
 
@@ -16,14 +16,14 @@ Unit tests business rules через обычный fake Repository.
 
 ## Подсказка
 
-Function fields достаточно; mocking framework не нужен.
+Используйте `&repositoryMock{t: t}` из `internal/usecase/repository_mock_test.go`. Задайте countActiveFn и проверьте, что createFn не вызвана.
 
 ## Частая ошибка
 
-Поднимать PostgreSQL для проверки `TrimSpace`.
+Зависеть от состояния запущенного сервера при проверке TrimSpace.
 
 ## Как проверить
 
 ```bash
-go test ./internal/note -count=1 -v
+go test ./internal/usecase -count=1 -v
 ```

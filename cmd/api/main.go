@@ -1,57 +1,41 @@
 package main
 
 import (
-	"context"
 	"log/slog"
 	"net/http"
 	"os"
 	"time"
 
-	"github.com/jackc/pgx/v5/pgxpool"
-
 	"github.com/rinatkh/homework_backend_3/internal/httpapi"
 	"github.com/rinatkh/homework_backend_3/internal/httpapi/handler"
-	"github.com/rinatkh/homework_backend_3/internal/note"
-	"github.com/rinatkh/homework_backend_3/internal/repository/postgres"
+	"github.com/rinatkh/homework_backend_3/internal/repository/memory"
+	"github.com/rinatkh/homework_backend_3/internal/usecase"
 )
 
+// Компилятор проверяет обе границы. Только здесь собраны конкретные типы.
+var _ handler.NoteUseCase = (*usecase.UseCase)(nil)
+var _ usecase.Repository = (*memory.NoteRepository)(nil)
+
 func main() {
-	databaseURL := os.Getenv("DATABASE_URL")
-	if databaseURL == "" {
-		slog.Error("DATABASE_URL не задан, см. .env.example")
-		os.Exit(1)
-	}
-
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-	pool, err := pgxpool.New(ctx, databaseURL)
-	if err != nil {
-		slog.Error("Ошибка настройки PostgreSQL")
-		os.Exit(1)
-	}
-	defer pool.Close()
-	if err := pool.Ping(ctx); err != nil {
-		slog.Error("PostgreSQL недоступен")
-		pool.Close()
-		os.Exit(1)
-	}
-
-	// TODO(09): оберни router в middleware для логирования метода, пути без
-	// query и длительности. Не записывай текст заметок и DATABASE_URL.
-	repository := postgres.NewNoteRepository(pool)
-	useCase := note.NewUseCase(repository)
+	// Один экземпляр на весь срок работы сервера, как Store в ДЗ 11.
+	// TODO(09): оберни router в middleware, которое пишет метод, путь и длительность.
+	repository := memory.NewNoteRepository()
+	useCase := usecase.New(repository)
 	noteHandler := handler.NewNoteHandler(useCase)
 	router := httpapi.NewRouter(noteHandler)
 
+	addr := os.Getenv("HTTP_ADDR")
+	if addr == "" {
+		addr = ":8080"
+	}
 	server := &http.Server{
-		Addr:              ":8080",
+		Addr:              addr,
 		Handler:           router,
 		ReadHeaderTimeout: 5 * time.Second,
 	}
-	slog.Info("Notes API запущен", "addr", server.Addr)
+	slog.Info("Запуск Notes API", "addr", server.Addr)
 	if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 		slog.Error("Ошибка запуска сервера", "error", err)
-		pool.Close()
 		os.Exit(1)
 	}
 }

@@ -1,6 +1,6 @@
 # Задача 2. Repository contract
 
-Выделите `ActiveCounter` с методом CountActive, встроите его в Repository и добавьте в usecase_test.go проверку `var _ Repository = (*fakeRepository)(nil)`.
+В `internal/usecase/repository.go` выделите `ActiveCounter` с методом CountActive, встройте его в Repository и добавьте в `internal/usecase/repository_mock_test.go` проверку `var _ ActiveCounter = (*repositoryMock)(nil)`. Проверка полного Repository уже есть в этом файле.
 
 ## Что тренируем
 
@@ -8,7 +8,7 @@
 
 ## Что должно получиться
 
-UseCase видит операции с Note, но не знает SQL и `pgx.Row`.
+UseCase получает заметки через интерфейс. Доступ к map остаётся в пакете memory.
 
 ## Как рассуждать
 
@@ -25,5 +25,5 @@ UseCase видит операции с Note, но не знает SQL и `pgx.Ro
 ## Как проверить
 
 ```bash
-go test -run '^TestStarter' ./internal/note
+go test -run '^TestStarter' ./internal/usecase
 ```

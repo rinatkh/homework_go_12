@@ -9,6 +9,6 @@ trim_trailing_whitespace = true
 [*.go]
 indent_style = tab
 
-[*.{md,yml,yaml,sql}]
+[*.{md,yml,yaml}]
 indent_style = space
 indent_size = 2

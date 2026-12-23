@@ -13,36 +13,9 @@ import (
 	"github.com/rinatkh/homework_backend_3/internal/note"
 )
 
-type fakeUseCase struct {
-	createFn func(context.Context, note.CreateInput) (note.Note, error)
-	getFn    func(context.Context, int64) (note.Note, error)
-	listFn   func(context.Context) ([]note.Note, error)
-	updateFn func(context.Context, int64, note.UpdateInput) (note.Note, error)
-	deleteFn func(context.Context, int64) error
-}
-
-func (f *fakeUseCase) Create(ctx context.Context, input note.CreateInput) (note.Note, error) {
-	return f.createFn(ctx, input)
-}
-func (f *fakeUseCase) Get(ctx context.Context, id int64) (note.Note, error) {
-	return f.getFn(ctx, id)
-}
-func (f *fakeUseCase) List(ctx context.Context) ([]note.Note, error) {
-	return f.listFn(ctx)
-}
-func (f *fakeUseCase) Update(
-	ctx context.Context,
-	id int64,
-	input note.UpdateInput,
-) (note.Note, error) {
-	return f.updateFn(ctx, id, input)
-}
-func (f *fakeUseCase) Delete(ctx context.Context, id int64) error {
-	return f.deleteFn(ctx, id)
-}
-
 func TestHomeworkHandlerInvalidJSONReturns400(t *testing.T) {
-	useCase := &fakeUseCase{
+	useCase := &useCaseMock{
+		t: t,
 		createFn: func(context.Context, note.CreateInput) (note.Note, error) {
 			t.Fatal("UseCase не должен вызываться")
 			return note.Note{}, nil
@@ -60,7 +33,8 @@ func TestHomeworkHandlerInvalidJSONReturns400(t *testing.T) {
 
 func TestHomeworkHandlerSuccessReturns201AndDTO(t *testing.T) {
 	createdAt := time.Date(2026, 9, 22, 12, 0, 0, 0, time.UTC)
-	useCase := &fakeUseCase{
+	useCase := &useCaseMock{
+		t: t,
 		createFn: func(_ context.Context, input note.CreateInput) (note.Note, error) {
 			return note.Note{
 				ID:        5,

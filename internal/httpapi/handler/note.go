@@ -2,20 +2,11 @@
 package handler
 
 import (
-	"context"
 	"net/http"
 
 	"github.com/rinatkh/homework_backend_3/internal/httpapi/dto"
 	"github.com/rinatkh/homework_backend_3/internal/note"
 )
-
-type NoteUseCase interface {
-	Create(context.Context, note.CreateInput) (note.Note, error)
-	Get(context.Context, int64) (note.Note, error)
-	List(context.Context) ([]note.Note, error)
-	Update(context.Context, int64, note.UpdateInput) (note.Note, error)
-	Delete(context.Context, int64) error
-}
 
 type NoteHandler struct {
 	useCase NoteUseCase
