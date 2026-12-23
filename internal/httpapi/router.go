@@ -8,7 +8,7 @@ import (
 )
 
 func NewRouter(noteHandler *handler.NoteHandler) http.Handler {
-	// TODO(08): Router связывает method + path с handler и не содержит SQL.
+	// TODO(08): добавь тесты NewRouter для GET /health и PUT /notes.
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", noteHandler.Health)
 	mux.HandleFunc("GET /notes", noteHandler.List)

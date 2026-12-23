@@ -1,4 +1,6 @@
-# 12 · Repository integration tests
+# Задача 12. Repository integration tests
+
+Дополните TestHomeworkRepositoryIntegrationLifecycle проверками CountActive до и после архивации. Ожидаемые значения — 1 и 0.
 
 ## Что тренируем
 

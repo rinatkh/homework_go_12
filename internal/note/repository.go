@@ -2,7 +2,7 @@ package note
 
 import "context"
 
-// TODO(02): оставь в contract только операции, нужные UseCase.
+// TODO(02): вынеси CountActive в интерфейс ActiveCounter и встрой его в Repository.
 // Не добавляй pgx.Row, SQL strings или HTTP status.
 type Repository interface {
 	Create(ctx context.Context, input CreateInput) (Note, error)

@@ -42,7 +42,8 @@ func (uc *UseCase) Update(
 	// 2. получи текущую Note через Repository.Get;
 	// 3. trim и проверь Title, если он прислан;
 	// 4. повторный Archived=true → ErrAlreadyArchive;
-	// 5. только затем Repository.Update.
+	// 5. при возврате из архива проверь лимит через CountActive (задача 13);
+	// 6. только затем Repository.Update.
 	return Note{}, ErrNotImplemented
 }
 

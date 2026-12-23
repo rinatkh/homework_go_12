@@ -3,7 +3,7 @@ package note
 
 import "time"
 
-// TODO(01): проверь, что Model не содержит JSON tags, HTTP status или pgx types.
+// TODO(01): добавь метод IsActive() bool для Note. Используй его в Update.
 type Note struct {
 	ID        int64
 	Title     string

@@ -1,4 +1,6 @@
-# 03 · PostgreSQL Repository
+# Задача 3. PostgreSQL Repository
+
+Реализуйте все шесть методов NoteRepository по TODO(03). Передавайте параметры в SQL через $1, $2.
 
 ## Что тренируем
 

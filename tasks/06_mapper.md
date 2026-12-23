@@ -1,4 +1,6 @@
-# 06 · Mapper
+# Задача 6. Mapper
+
+Реализуйте оба преобразования в mapper/note.go. Пустой список должен кодироваться как `[]`. Добавьте тесты на пустой список и преобразование одной заметки в `internal/httpapi/mapper/note_test.go`.
 
 ## Что тренируем
 
@@ -24,5 +26,5 @@ Mapper копирует данные, но не принимает бизнес-
 ## Как проверить
 
 ```bash
-go test ./internal/httpapi/handler -run DTO -v
+go test ./internal/httpapi/mapper -v
 ```

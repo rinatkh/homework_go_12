@@ -1,19 +1,16 @@
-# Homework Backend API 3 — рефакторинг Notes API
+# Занятие 12. Notes API и правила предметной области
 
-В предыдущих занятиях Notes API уже умел работать с HTTP и PostgreSQL. Сейчас
-нужно сохранить внешний API и разложить код по ответственностям.
+Продолжаем Notes API из ДЗ 11. Раньше данные хранились в памяти. В этой заготовке добавляется PostgreSQL. Сначала можно работать без базы через `make check-start` и тесты с подменой хранилища. Все команды доступны через `make help`.
 
 ## До и после
 
-```text
-до:    Handler → PostgreSQL
+Раньше обработчик работал с хранилищем в памяти. Теперь путь запроса такой.
 
-после: Handler → UseCase → Repository interface → PostgreSQL Repository
-          │          │
-          DTO        Model
+```text
+Handler → UseCase → Repository → PostgreSQL
 ```
 
-Главная проверка: UseCase tests и Handler tests работают без PostgreSQL.
+DDD (Domain-Driven Design) — проектирование на основе предметной области. В Notes API активная заметка находится вне архива. Лимит в 50 активных заметок действует при создании и при возврате из архива. В классной работе аналогичное правило ограничивает число активных задач до 20.
 
 ## Target structure
 
@@ -53,7 +50,7 @@ homework/
 | `PATCH /notes/{id}` | `200` | `400`, `404`, `409`, `422`, `500` |
 | `DELETE /notes/{id}` | `204` | `400`, `404`, `500` |
 
-Business rules:
+Правила Notes API
 
 - Title после `TrimSpace` не пустой;
 - одновременно не более 50 неархивных заметок;
@@ -61,28 +58,29 @@ Business rules:
 - PATCH без известных полей возвращает `ErrNoChanges`;
 - `204 No Content` не содержит body.
 
-## Порядок TODO
+## Практика
 
-Читайте файлы в `tasks/` строго по номеру:
+- [Задача 1. Model](tasks/01_model.md)
+- [Задача 2. Repository contract](tasks/02_repository_contract.md)
+- [Задача 3. PostgreSQL Repository](tasks/03_postgres_repository.md)
+- [Задача 4. UseCase](tasks/04_usecase.md)
+- [Задача 5. DTO](tasks/05_dto.md)
+- [Задача 6. Mapper](tasks/06_mapper.md)
+- [Задача 7. Handler](tasks/07_handler.md)
+- [Задача 8. Router](tasks/08_router.md)
+- [Задача 9. main dependency wiring](tasks/09_main_wiring.md)
+- [Задача 10. UseCase tests](tasks/10_usecase_tests.md)
+- [Задача 11. Handler tests](tasks/11_handler_tests.md)
+- [Задача 12. Repository integration tests](tasks/12_repository_tests.md)
+- [Задача 13. Возврат из архива при заполненном списке](tasks/13_restore.md)
 
-```text
-01 Model
-02 Repository contract
-03 PostgreSQL Repository
-04 UseCase
-05 DTO
-06 Mapper
-07 Handler
-08 Router
-09 main wiring
-10 UseCase tests
-11 Handler tests
-12 Repository integration test
-13 Architecture questions
+Пример проверки ошибки в тесте после вызова Update. Можно использовать другую библиотеку проверок.
+
+```go
+if !errors.Is(err, ErrActiveLimit) {
+    t.Fatalf("Update вернул %v, ожидали ErrActiveLimit", err)
+}
 ```
-
-Каждая задача содержит «Что тренируем», «Что должно получиться», «Как
-рассуждать», «Подсказка», «Частая ошибка» и «Как проверить».
 
 ## Стартовая проверка
 
@@ -90,10 +88,11 @@ Business rules:
 make check-start
 ```
 
-Starter компилируется и проходит `go vet`. Полный `make test` до реализации
-TODO намеренно красный: tests уже описывают требуемое поведение.
+Заготовка компилируется и проходит `go vet`. До реализации TODO часть тестов в `make test` закономерно падает. Они описывают поведение готового решения.
 
-## Database
+## PostgreSQL
+
+Для запуска сервера нужны локальный PostgreSQL, psql и createdb. Подставьте свои учётные данные в .env. Для тестов используйте отдельную пустую базу. **make test-repository удаляет таблицу notes и её данные в тестовой базе.** Проверьте, что адреса указывают на разные базы.
 
 ```bash
 createdb -U postgres go_course_notes
@@ -101,6 +100,8 @@ createdb -U postgres go_course_notes_test
 cp .env.example .env
 make db-up
 ```
+
+Для Notes API пустое название и пустой объект PATCH дают 422, конфликт состояния даёт 409. В Task API на занятии для первых двух ошибок используется 400.
 
 ## После реализации
 

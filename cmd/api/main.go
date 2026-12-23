@@ -2,7 +2,7 @@ package main
 
 import (
 	"context"
-	"log"
+	"log/slog"
 	"net/http"
 	"os"
 	"time"
@@ -18,22 +18,26 @@ import (
 func main() {
 	databaseURL := os.Getenv("DATABASE_URL")
 	if databaseURL == "" {
-		log.Fatal("DATABASE_URL не задан; см. .env.example")
+		slog.Error("DATABASE_URL не задан, см. .env.example")
+		os.Exit(1)
 	}
 
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	pool, err := pgxpool.New(ctx, databaseURL)
 	if err != nil {
-		log.Fatal(err)
+		slog.Error("Ошибка настройки PostgreSQL")
+		os.Exit(1)
 	}
 	defer pool.Close()
 	if err := pool.Ping(ctx); err != nil {
-		log.Fatal(err)
+		slog.Error("PostgreSQL недоступен")
+		pool.Close()
+		os.Exit(1)
 	}
 
-	// TODO(09): проверь направление сборки зависимостей:
-	// PostgreSQL Repository → UseCase → Handler → Router.
+	// TODO(09): оберни router в middleware для логирования метода, пути без
+	// query и длительности. Не записывай текст заметок и DATABASE_URL.
 	repository := postgres.NewNoteRepository(pool)
 	useCase := note.NewUseCase(repository)
 	noteHandler := handler.NewNoteHandler(useCase)
@@ -44,6 +48,10 @@ func main() {
 		Handler:           router,
 		ReadHeaderTimeout: 5 * time.Second,
 	}
-	log.Println("Notes API запущен на http://localhost:8080")
-	log.Fatal(server.ListenAndServe())
+	slog.Info("Notes API запущен", "addr", server.Addr)
+	if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+		slog.Error("Ошибка запуска сервера", "error", err)
+		pool.Close()
+		os.Exit(1)
+	}
 }

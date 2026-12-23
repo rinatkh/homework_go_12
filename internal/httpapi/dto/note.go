@@ -3,7 +3,7 @@ package dto
 
 import "time"
 
-// TODO(05): request DTO должен отражать body POST /notes.
+// TODO(05): добавь тест декодирования UpdateNoteRequest для {} и archived=false.
 type CreateNoteRequest struct {
 	Title string `json:"title"`
 	Text  string `json:"text"`

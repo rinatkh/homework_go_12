@@ -1,4 +1,6 @@
-# 02 · Repository contract
+# Задача 2. Repository contract
+
+Выделите `ActiveCounter` с методом CountActive, встроите его в Repository и добавьте в usecase_test.go проверку `var _ Repository = (*fakeRepository)(nil)`.
 
 ## Что тренируем
 
@@ -10,7 +12,7 @@ UseCase видит операции с Note, но не знает SQL и `pgx.Ro
 
 ## Как рассуждать
 
-Перечислите действия сценариев Create, Get, List, Update, Delete и лимит.
+Подсчёт нужен для создания и возврата из архива.
 
 ## Подсказка
 

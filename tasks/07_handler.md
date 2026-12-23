@@ -1,4 +1,6 @@
-# 07 · Handler
+# Задача 7. Handler
+
+Реализуйте обработчики и перевод ошибок в response.go. Для неожиданной ошибки запишите через slog тип ошибки без содержимого заметки и верните нейтральный 500.
 
 ## Что тренируем
 
@@ -24,5 +26,5 @@ Malformed JSON → 400, validation → 422, conflict → 409, not found → 404.
 ## Как проверить
 
 ```bash
-go test ./internal/httpapi/handler -v
+go test ./internal/httpapi/... -v
 ```

@@ -1,4 +1,6 @@
-# 08 · Router
+# Задача 8. Router
+
+Напишите тест NewRouter через httptest с реальным маршрутизатором. Проверьте GET /health → 200 и PUT /notes → 405.
 
 ## Что тренируем
 
@@ -23,5 +25,5 @@ Router выбирает функцию. Он не читает body и не вы
 ## Как проверить
 
 ```bash
-go test ./internal/httpapi/handler -v
+go test ./internal/httpapi/... -v
 ```

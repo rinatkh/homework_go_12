@@ -1,4 +1,6 @@
-# 05 · DTO
+# Задача 5. DTO
+
+Создайте `internal/httpapi/dto/note_test.go`. Декодируйте `{}` и `{"archived":false}` в разные UpdateNoteRequest. Проверьте nil в первом случае и указатель на false во втором.
 
 ## Что тренируем
 
@@ -23,5 +25,5 @@ DTO меняется из-за API contract, Model — из-за внутрен�
 ## Как проверить
 
 ```bash
-go test ./internal/httpapi/handler -run DTO -v
+go test ./internal/httpapi/dto -v
 ```
